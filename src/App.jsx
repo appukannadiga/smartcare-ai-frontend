@@ -27,15 +27,42 @@ import ReportPage from './pages/ReportPage';
 function App() {
   return (
     <Router>
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50">
         <Navbar />
         <Disclaimer />
         <main className="container mx-auto px-4 py-8">
           <Routes>
-            <Route path="/" element={<div className="text-center py-12">
-              <h1 className="text-4xl font-bold text-primary-700 mb-4">SmartCare AI</h1>
-              <p className="text-lg text-gray-600">Your comprehensive health and wellness companion</p>
-            </div>} />
+            <Route path="/" element={
+              <div className="text-center py-12">
+                <div className="animate-bounce mb-8">
+                  <h1 className="text-5xl font-bold bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent mb-4">
+                    SmartCare AI
+                  </h1>
+                </div>
+                <p className="text-xl text-gray-700 mb-8 max-w-2xl mx-auto">
+                  Your comprehensive health and wellness companion with AI-powered insights
+                </p>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-12">
+                  {[
+                    { path: '/symptoms', title: 'Symptom Checker', color: 'from-red-400 to-pink-400' },
+                    { path: '/medicine', title: 'Medicine Info', color: 'from-blue-400 to-cyan-400' },
+                    { path: '/diet', title: 'Diet Planner', color: 'from-green-400 to-emerald-400' },
+                    { path: '/mood', title: 'Mood Tracker', color: 'from-purple-400 to-indigo-400' },
+                    { path: '/chat', title: 'AI Chat', color: 'from-yellow-400 to-orange-400' },
+                    { path: '/fitness', title: 'Fitness Plan', color: 'from-pink-400 to-rose-400' }
+                  ].map((feature, index) => (
+                    <a
+                      key={index}
+                      href={feature.path}
+                      className={`bg-gradient-to-r ${feature.color} p-6 rounded-xl text-white font-semibold text-lg transform hover:scale-105 transition-all duration-300 shadow-lg hover:shadow-xl animate-pulse`}
+                      style={{ animationDelay: `${index * 0.1}s` }}
+                    >
+                      {feature.title}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            } />
             <Route path="/symptoms" element={<SymptomsPage />} />
             <Route path="/medicine" element={<MedicinePage />} />
             <Route path="/diet" element={<DietPage />} />

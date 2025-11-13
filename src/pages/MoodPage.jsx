@@ -39,13 +39,13 @@ const MoodPage = () => {
       // For now, we'll create mock data for the chart
       // In a real implementation, you would fetch from Firestore
       const mockLogs = [
-        { date: '2023-01-01', mood: 7, note: 'Great day!' },
-        { date: '2023-01-02', mood: 5, note: 'Average day' },
-        { date: '2023-01-03', mood: 8, note: 'Excellent mood' },
-        { date: '2023-01-04', mood: 6, note: 'Tired but okay' },
-        { date: '2023-01-05', mood: 4, note: 'Stressful day' },
-        { date: '2023-01-06', mood: 7, note: 'Better day' },
-        { date: '2023-01-07', mood: 6, note: 'Mixed emotions' },
+        { date: 'Today', mood: 7, note: 'Great day!' },
+        { date: 'Yesterday', mood: 5, note: 'Average day' },
+        { date: '2 days ago', mood: 8, note: 'Excellent mood' },
+        { date: '3 days ago', mood: 6, note: 'Tired but okay' },
+        { date: '4 days ago', mood: 4, note: 'Stressful day' },
+        { date: '5 days ago', mood: 7, note: 'Better day' },
+        { date: '6 days ago', mood: 6, note: 'Mixed emotions' },
       ];
       
       setLogs(mockLogs);
@@ -62,6 +62,7 @@ const MoodPage = () => {
             data,
             borderColor: 'rgb(75, 192, 192)',
             backgroundColor: 'rgba(75, 192, 192, 0.2)',
+            tension: 0.4,
           },
         ],
       });
@@ -77,17 +78,17 @@ const MoodPage = () => {
       // For now, just add to local state
       // In a real implementation, you would save to Firestore
       const newLog = {
-        date: new Date().toISOString().split('T')[0],
+        date: 'Just now',
         mood: parseInt(mood),
         note: note
       };
       
-      setLogs([...logs, newLog]);
+      setLogs([newLog, ...logs.slice(0, 6)]); // Keep only 7 most recent
       setNote('');
       
       // Update chart with new data
-      const updatedLabels = [...logs.map(log => log.date), newLog.date];
-      const updatedData = [...logs.map(log => log.mood), newLog.mood];
+      const updatedLabels = [newLog.date, ...logs.slice(0, 6).map(log => log.date)];
+      const updatedData = [newLog.mood, ...logs.slice(0, 6).map(log => log.mood)];
       
       setChartData({
         labels: updatedLabels,
@@ -97,6 +98,7 @@ const MoodPage = () => {
             data: updatedData,
             borderColor: 'rgb(75, 192, 192)',
             backgroundColor: 'rgba(75, 192, 192, 0.2)',
+            tension: 0.4,
           },
         ],
       });
@@ -132,112 +134,167 @@ const MoodPage = () => {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
-      className="max-w-4xl mx-auto"
+      className="max-w-6xl mx-auto"
     >
-      <h1 className="text-3xl font-bold text-gray-800 mb-6">Mood Tracker</h1>
-      <p className="text-gray-600 mb-6">
-        Track your mood daily and visualize your emotional patterns over time.
-      </p>
+      <motion.div
+        initial={{ scale: 0.9, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={{ duration: 0.5 }}
+        className="bg-gradient-to-br from-green-50 to-blue-50 rounded-2xl shadow-2xl p-8 mb-8"
+      >
+        <div className="text-center mb-8">
+          <motion.h1 
+            className="text-4xl font-bold bg-gradient-to-r from-green-600 via-blue-600 to-purple-600 bg-clip-text text-transparent mb-4"
+            initial={{ y: -20, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ delay: 0.1 }}
+          >
+            Mood Tracker
+          </motion.h1>
+          <motion.p 
+            className="text-gray-600 text-lg"
+            initial={{ y: -20, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ delay: 0.2 }}
+          >
+            Track your mood daily and visualize your emotional patterns over time.
+          </motion.p>
+        </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <div className="bg-white rounded-lg shadow-md p-6">
-          <h2 className="text-xl font-semibold mb-4">Log Your Mood</h2>
-          <form onSubmit={handleSubmit}>
-            <div className="mb-4">
-              <label className="block text-gray-700 font-medium mb-2">
-                Mood Level (1-10):
-              </label>
-              <div className="flex items-center space-x-4">
-                <span>1</span>
-                <input
-                  type="range"
-                  min="1"
-                  max="10"
-                  value={mood}
-                  onChange={(e) => setMood(e.target.value)}
-                  className="w-full"
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <motion.div
+            initial={{ x: -20, opacity: 0 }}
+            animate={{ x: 0, opacity: 1 }}
+            transition={{ delay: 0.3 }}
+            className="bg-white rounded-xl shadow-lg p-6"
+          >
+            <h2 className="text-2xl font-semibold mb-6 text-center text-gray-800">Log Your Mood</h2>
+            <form onSubmit={handleSubmit}>
+              <div className="mb-6">
+                <label className="block text-gray-700 font-semibold mb-4 text-lg">
+                  Mood Level (1-10):
+                </label>
+                <div className="flex items-center justify-center space-x-4 mb-4">
+                  <span className="text-2xl font-bold text-gray-600">1</span>
+                  <motion.input
+                    type="range"
+                    min="1"
+                    max="10"
+                    value={mood}
+                    onChange={(e) => setMood(e.target.value)}
+                    className="w-full max-w-md h-3 bg-gradient-to-r from-red-400 via-yellow-400 to-green-400 rounded-lg appearance-none cursor-pointer"
+                    whileFocus={{ scale: 1.05 }}
+                  />
+                  <span className="text-2xl font-bold text-gray-600">10</span>
+                </div>
+                <div className="text-center mt-4">
+                  <motion.span 
+                    className="inline-block px-6 py-3 rounded-full text-lg font-bold bg-gradient-to-r from-red-400 to-green-400 text-white shadow-lg"
+                    animate={{ 
+                      backgroundColor: [
+                        mood <= 3 ? '#dc2626' : mood <= 6 ? '#f59e0b' : '#10b981'
+                      ]
+                    }}
+                    transition={{ duration: 0.3 }}
+                  >
+                    {mood === '1' ? ' 😞 Very Bad' : 
+                     mood === '2' ? ' 😟 Bad' : 
+                     mood === '3' ? ' 😕 Poor' : 
+                     mood === '4' ? ' 🙁 Below Average' : 
+                     mood === '5' ? ' 😐 Neutral' : 
+                     mood === '6' ? ' 🙂 Above Average' : 
+                     mood === '7' ? ' 😊 Good' : 
+                     mood === '8' ? ' 😄 Great' : 
+                     mood === '9' ? ' 😁 Excellent' : ' 😍 Fantastic'}
+                  </motion.span>
+                </div>
+              </div>
+              
+              <div className="mb-6">
+                <label htmlFor="note" className="block text-gray-700 font-semibold mb-3 text-lg">
+                  Note (Optional):
+                </label>
+                <textarea
+                  id="note"
+                  rows={3}
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  className="w-full px-4 py-3 border-2 border-green-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-green-300 focus:border-green-500 transition-all duration-300"
+                  placeholder="How are you feeling today?"
                 />
-                <span>10</span>
               </div>
-              <div className="text-center mt-2">
-                <span className="inline-block px-3 py-1 rounded-full text-sm font-medium bg-primary-100 text-primary-800">
-                  {mood === '1' ? 'Very Bad' : 
-                   mood === '2' ? 'Bad' : 
-                   mood === '3' ? 'Poor' : 
-                   mood === '4' ? 'Below Average' : 
-                   mood === '5' ? 'Neutral' : 
-                   mood === '6' ? 'Above Average' : 
-                   mood === '7' ? 'Good' : 
-                   mood === '8' ? 'Great' : 
-                   mood === '9' ? 'Excellent' : 'Fantastic'}
-                </span>
-              </div>
-            </div>
-            
-            <div className="mb-4">
-              <label htmlFor="note" className="block text-gray-700 font-medium mb-2">
-                Note (Optional):
-              </label>
-              <textarea
-                id="note"
-                rows={3}
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
-                placeholder="How are you feeling today?"
-              />
-            </div>
-            
-            <button
-              type="submit"
-              className="bg-primary-600 text-white px-4 py-2 rounded-md hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500"
-            >
-              Save Mood
-            </button>
-          </form>
-        </div>
+              
+              <motion.button
+                type="submit"
+                className="w-full bg-gradient-to-r from-green-600 to-blue-600 text-white px-6 py-4 rounded-xl font-bold text-lg hover:from-green-700 hover:to-blue-700 focus:outline-none focus:ring-4 focus:ring-green-300 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105"
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+              >
+                Save Mood
+              </motion.button>
+            </form>
+          </motion.div>
 
-        <div className="bg-white rounded-lg shadow-md p-6">
-          {chartData && (
-            <div>
-              <h2 className="text-xl font-semibold mb-4">Weekly Mood Graph</h2>
+          <motion.div
+            initial={{ x: 20, opacity: 0 }}
+            animate={{ x: 0, opacity: 1 }}
+            transition={{ delay: 0.4 }}
+            className="bg-white rounded-xl shadow-lg p-6"
+          >
+            <h2 className="text-2xl font-semibold mb-6 text-center text-gray-800">Weekly Mood Graph</h2>
+            {chartData && (
               <Line data={chartData} options={options} />
-            </div>
-          )}
+            )}
+          </motion.div>
         </div>
-      </div>
 
-      <div className="bg-white rounded-lg shadow-md p-6 mt-8">
-        <h2 className="text-xl font-semibold mb-4">Recent Mood Logs</h2>
-        <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
-              <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Mood</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Note</th>
-              </tr>
-            </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
-              {logs.slice(-5).reverse().map((log, index) => (
-                <tr key={index}>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{log.date}</td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="text-sm text-gray-900">{log.mood}/10</div>
-                  </td>
-                  <td className="px-6 py-4 text-sm text-gray-500">{log.note}</td>
+        <motion.div
+          initial={{ y: 20, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ delay: 0.5 }}
+          className="bg-white rounded-xl shadow-lg p-6 mt-8"
+        >
+          <h2 className="text-2xl font-semibold mb-6 text-center text-gray-800">Recent Mood Logs</h2>
+          <div className="overflow-x-auto">
+            <table className="min-w-full divide-y divide-gray-200">
+              <thead className="bg-gradient-to-r from-green-100 to-blue-100">
+                <tr>
+                  <th className="px-6 py-3 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Date</th>
+                  <th className="px-6 py-3 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Mood</th>
+                  <th className="px-6 py-3 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Note</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
+              </thead>
+              <tbody className="bg-white divide-y divide-gray-200">
+                {logs.map((log, index) => (
+                  <motion.tr 
+                    key={index}
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: index * 0.1 }}
+                  >
+                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{log.date}</td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="text-sm font-bold text-gray-900">{log.mood}/10</div>
+                    </td>
+                    <td className="px-6 py-4 text-sm text-gray-500">{log.note}</td>
+                  </motion.tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </motion.div>
 
-      <div className="mt-4 p-4 bg-blue-50 rounded-md">
-        <p className="text-blue-800">
-          <strong>Disclaimer:</strong> The information provided is general wellness guidance only and is NOT medical advice, diagnosis, or treatment. Please consult a qualified healthcare professional for medical concerns.
-        </p>
-      </div>
+        <motion.div 
+          className="mt-6 p-4 bg-gradient-to-r from-blue-100 to-purple-100 rounded-xl border border-blue-200"
+          initial={{ scale: 0.95 }}
+          animate={{ scale: 1 }}
+          transition={{ delay: 0.6 }}
+        >
+          <p className="text-blue-800 text-center font-medium">
+            <strong>Disclaimer:</strong> The information provided is general wellness guidance only and is NOT medical advice, diagnosis, or treatment. Please consult a qualified healthcare professional for medical concerns.
+          </p>
+        </motion.div>
+      </motion.div>
     </motion.div>
   );
 };
